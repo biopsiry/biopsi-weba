@@ -1,4 +1,5 @@
 'use client';
+
 import { Dictionary } from '@/models/locale';
 import { useCallback, useEffect, useState } from 'react';
 import { BiSearch } from 'react-icons/bi';
@@ -21,6 +22,7 @@ const CATEGORIES = [
 
 interface SongbookProps {
   dictionary: Dictionary;
+  songbook: SongbookCategory[];
 }
 
 interface SongbookSong {
@@ -28,7 +30,8 @@ interface SongbookSong {
   verses: string[];
 }
 
-interface FetchResponse {
+export interface SongbookCategory {
+  category: string;
   songs: SongbookSong[];
   totalCount: number;
 }
@@ -111,18 +114,10 @@ export default function Songbook({ dictionary }: SongbookProps) {
     [],
   );
 
-  useEffect(() => {
-    if (debouncedSearch) {
-      const matchingSongs = songs
-        .filter((song) => shouldExpandSong(song, debouncedSearch))
-        .map((song) => song.title);
-      setExpandedSong(matchingSongs.length === 1 ? matchingSongs[0] : null);
-      setManuallyCollapsed(new Set());
-    } else {
-      setExpandedSong(null);
-      setManuallyCollapsed(new Set());
-    }
-  }, [songs, debouncedSearch, shouldExpandSong]);
+  const categories = useMemo(
+    () => songbook.map((cat) => cat.category),
+    [songbook],
+  );
 
   const highlightText = (text: string, searchTerm: string) => {
     if (!searchTerm) {
@@ -150,7 +145,19 @@ export default function Songbook({ dictionary }: SongbookProps) {
     );
   };
 
-  const handleReset = useCallback(() => {
+  const resetToggled = () => setToggled(new Set());
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    resetToggled();
+  };
+
+  const handleCategoryChange = (value: string) => {
+    setCategory(value);
+    resetToggled();
+  };
+
+  const handleReset = () => {
     setSearch('');
     setCategory('');
     setExpandedSong(null);
@@ -196,7 +203,7 @@ export default function Songbook({ dictionary }: SongbookProps) {
               placeholder={`${dictionary.general.search}...`}
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
             />
 
             <BiSearch
@@ -216,7 +223,7 @@ export default function Songbook({ dictionary }: SongbookProps) {
               }}
             >
               <option value="">{dictionary.general.all_categories}</option>
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>

@@ -22,6 +22,11 @@ type StrapiImage =
   | null
   | undefined;
 
+<<<<<<< HEAD
+=======
+const log = logger.child('action:reservation-charge-all');
+
+>>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
 export async function reservationChargeAll(lang: SupportedLanguage) {
   const dictionary = await getDictionary(lang);
   const session = await auth();
@@ -178,7 +183,7 @@ export async function reservationChargeAll(lang: SupportedLanguage) {
         });
 
         if (!success) {
-          logger.error('Error sending email, failing silently');
+          log.error('Error sending email, failing silently');
         }
       }
     });
@@ -189,7 +194,7 @@ export async function reservationChargeAll(lang: SupportedLanguage) {
       updateTag(`get-cached-event-registrations:${reg.eventDocumentId}`);
     }
   } catch (error) {
-    logger.error('Error creating charge', error);
+    log.error('Error creating charge', error);
     return {
       message: dictionary.api.payment_failed,
       isError: true,

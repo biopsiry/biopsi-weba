@@ -4,6 +4,13 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { logger } from '../utils/logger';
 import { getStrapiUrl } from './get-strapi-url';
+import { connection } from 'next/server';
+import { unstable_rethrow } from 'next/navigation';
+
+const log = logger.child('lib:strapi/get-strapi-data');
+
+// Expire below 300 so not founds and errors are not included in the prerender shell
+const NEGATIVE_TTL = { stale: 30, revalidate: 30, expire: 240 } as const;
 
 async function fetchStrapi(
   lang: string,
@@ -31,7 +38,7 @@ async function parseStrapiResponse<T>(
 
   if (!data?.data) {
     if (ignoreError) return null;
-    logger.error(`Failed to fetch data from ${url}`, data);
+    log.error(`Failed to fetch data from ${url}`, data);
     throw new Error(`Failed to fetch data from ${url}`);
   }
 
@@ -39,7 +46,7 @@ async function parseStrapiResponse<T>(
 }
 
 function logAndWrap(error: unknown, lang: string, url: string): never {
-  logger.error('Error fetching data from Strapi', {
+  log.error('Error fetching data from Strapi', {
     error: error instanceof Error ? error.message : String(error),
     errorType: error?.constructor?.name,
     cause: error instanceof Error ? error.cause : undefined,
@@ -94,6 +101,30 @@ function inferTags(
   return [collection];
 }
 
+<<<<<<< HEAD
+=======
+async function handleError(
+  error: unknown,
+  lang: string,
+  url: string,
+  ignoreError?: boolean,
+  { dynamicOnIgnore = false }: { dynamicOnIgnore?: boolean } = {},
+): Promise<null> {
+  // Lets Next.js signals through untouched
+  unstable_rethrow(error);
+  if (ignoreError) {
+    if (dynamicOnIgnore) await connection();
+    return null;
+  }
+  return logAndWrap(error, lang, url);
+}
+
+function isEmptyBody(body: unknown): boolean {
+  const data = (body as StrapiBody | null)?.data;
+  return data == null || (Array.isArray(data) && data.length === 0);
+}
+
+>>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
 async function getStrapiDataCached<T>(
   lang: SupportedLanguage,
   url: string,
@@ -103,12 +134,15 @@ async function getStrapiDataCached<T>(
   ignoreError?: boolean,
 ): Promise<T | null> {
   'use cache';
+<<<<<<< HEAD
   cacheLife('hours');
+=======
+>>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
   if (overrideTags) cacheTag(...overrideTags);
 
-  try {
-    let res = await fetchStrapi(lang, url, 'published');
+  let res = await fetchStrapi(lang, url, 'published');
 
+<<<<<<< HEAD
     if (!res.ok && res.status === 404 && !ignoreError) {
       res = await fetchStrapi('fi', url, 'published');
     }
@@ -124,7 +158,27 @@ async function getStrapiDataCached<T>(
       return null;
     }
     return logAndWrap(error, lang, url);
+=======
+  if (res.status === 404 && !ignoreError) {
+    res = await fetchStrapi('fi', url, 'published');
+>>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
   }
+
+  // 5xx / auth failures are transient: throw so nothing is cached
+  if (!res.ok && res.status !== 404) {
+    throw new Error(`Strapi responded ${res.status} for ${url}`);
+  }
+
+  const body = await parseStrapiResponse<T>(res, url, ignoreError);
+
+  const negative = !res.ok || isEmptyBody(body);
+  if (!overrideTags) cacheTag(...inferTags(collection, unique, body));
+  else if (negative) cacheTag(collection);
+
+  if (negative) cacheLife(NEGATIVE_TTL);
+  else cacheLife('hours');
+
+  return body;
 }
 
 async function getStrapiDataDraft<T>(
@@ -136,8 +190,7 @@ async function getStrapiDataDraft<T>(
     const res = await fetchStrapi(lang, url, 'draft');
     return await parseStrapiResponse<T>(res, url, ignoreError);
   } catch (error) {
-    if (ignoreError) return null;
-    return logAndWrap(error, lang, url);
+    return handleError(error, lang, url, ignoreError);
   }
 }
 
@@ -175,11 +228,13 @@ export async function getStrapiData<T>({
       const res = await fetchStrapi(lang, url, 'published');
       return await parseStrapiResponse<T>(res, url, ignoreError);
     } catch (error) {
-      if (ignoreError) return null;
-      return logAndWrap(error, lang, url);
+      return handleError(error, lang, url, ignoreError, {
+        dynamicOnIgnore: true,
+      });
     }
   }
 
+<<<<<<< HEAD
   return getStrapiDataCached<T>(
     lang,
     url,
@@ -188,4 +243,20 @@ export async function getStrapiData<T>({
     unique,
     ignoreError,
   );
+=======
+  try {
+    return await getStrapiDataCached<T>(
+      lang,
+      url,
+      collection,
+      overrideTags?.length ? [...new Set(overrideTags)] : null,
+      unique,
+      ignoreError,
+    );
+  } catch (error) {
+    return handleError(error, lang, url, ignoreError, {
+      dynamicOnIgnore: true,
+    });
+  }
+>>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
 }

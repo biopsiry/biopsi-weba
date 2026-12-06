@@ -78,7 +78,11 @@ const createLogger = (scope?: string) => ({
   info: (...m: unknown[]) => log('info', scope, m),
   warn: (...m: unknown[]) => log('warn', scope, m),
   error: (...m: unknown[]) => log('error', scope, m),
+<<<<<<< HEAD
   /** Create a logger that prefixes every line with a scope, e.g. "api/users" */
+=======
+  /** Create a logger that prefixes every line with a scope, e.g. "api:users" */
+>>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
   child: (name: string) => createLogger(scope ? `${scope}:${name}` : name),
 });
 

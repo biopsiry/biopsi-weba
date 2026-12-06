@@ -8,10 +8,12 @@ import { logger } from '@/libs/utils/logger';
 import { APIResponse } from '@/types/types';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 import { connection } from 'next/server';
 import { PiArrowLeft } from 'react-icons/pi';
+
+const log = logger.child('page:admin/event/[id]');
 
 export const instant = false;
 
@@ -29,7 +31,7 @@ export default async function AdminEventDetail(
   const user = session?.user;
 
   if (!user?.entraUserUuid || !user?.isBiopsiHato) {
-    logger.error('User not found in session or does not have required role');
+    log.error('User not found in session or does not have required role');
     redirect(`/${lang}`);
   }
 
@@ -51,7 +53,7 @@ export default async function AdminEventDetail(
   });
 
   if (!hasHatoRole) {
-    logger.error(`User ${user.entraUserUuid} had expired hato role`);
+    log.error(`User ${user.entraUserUuid} had expired hato role`);
     redirect('/api/auth/force-signout');
   }
 
@@ -92,7 +94,7 @@ export default async function AdminEventDetail(
   });
 
   if (!strapiEvent?.data) {
-    return redirect(`/${lang}/404`);
+    notFound();
   }
 
   const requiresPickup = strapiEvent.data.Registration?.RequiresPickup ?? false;

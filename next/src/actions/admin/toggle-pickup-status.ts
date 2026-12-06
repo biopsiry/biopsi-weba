@@ -8,6 +8,8 @@ import { isValidPickupCode } from '@/libs/utils/pickup-code';
 import { SupportedLanguage } from '@/models/locale';
 import { refresh } from 'next/cache';
 
+const log = logger.child('action:toggle-pickup-status');
+
 export async function togglePickupStatus(
   lang: SupportedLanguage,
   registrationIdOrCode: string,
@@ -19,8 +21,13 @@ export async function togglePickupStatus(
   const session = await auth();
   const user = session?.user;
 
+<<<<<<< HEAD
   if (!user || !user.isBiopsiHato) {
     logger.error('User not found in session or does not have required role');
+=======
+  if (!user || !user.isLuuppiHato) {
+    log.error('User not found in session or does not have required role');
+>>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
     return {
       message: dictionary.api.unauthorized,
       isError: true,
@@ -45,7 +52,7 @@ export async function togglePickupStatus(
   });
 
   if (!hasHatoRole) {
-    logger.error('User does not have the required role');
+    log.error('User does not have the required role');
     return {
       message: dictionary.api.unauthorized,
       isError: true,
@@ -149,7 +156,7 @@ export async function togglePickupStatus(
       },
     };
   } catch (error) {
-    logger.error('Failed to update pickup status', error);
+    log.error('Failed to update pickup status', error);
     return {
       message: dictionary.api.invalid_message,
       isError: true,

@@ -8,11 +8,12 @@ import { updateGraphAPIUser } from '@/libs/graph/graph-update-user';
 import { logger } from '@/libs/utils/logger';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 import { connection } from 'next/server';
 
 const tenantName = process.env.AZURE_TENANT_NAME!;
+const log = logger.child('page:verify-email');
 
 interface VerifyEmailProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -28,7 +29,7 @@ export default async function VerifyEmail(props: VerifyEmailProps) {
   const emailChangeToken = searchParams.token as string;
 
   if (!emailChangeToken) {
-    redirect(`/${lang}/404`);
+    notFound();
   }
 
   const session = await auth();
@@ -51,26 +52,26 @@ export default async function VerifyEmail(props: VerifyEmailProps) {
     const { newMail, userId } = decoded;
 
     if (!newMail || !userId) {
-      logger.error('Invalid token, missing newMail or userId');
-      redirect(`/${lang}/404`);
+      log.error('Invalid token, missing newMail or userId');
+      notFound();
     }
 
     newEmailVerified = newMail;
     userIdVerified = userId;
   } catch (error) {
-    logger.error('Error verifying token', error);
-    redirect(`/${lang}/404`);
+    log.error('Error verifying token', error);
+    notFound();
   }
 
   if (session.user.entraUserUuid !== userIdVerified) {
-    logger.error('User ID does not match token');
-    redirect(`/${lang}/404`);
+    log.error('User ID does not match token');
+    notFound();
   }
 
   const accessToken = await getAccessToken();
   if (!accessToken) {
-    logger.error('Error getting access token for Graph API');
-    redirect(`/${lang}/404`);
+    log.error('Error getting access token for Graph API');
+    notFound();
   }
 
   const graphEmailUpdated = await updateGraphAPIUser(
@@ -89,8 +90,8 @@ export default async function VerifyEmail(props: VerifyEmailProps) {
   );
 
   if (!graphEmailUpdated) {
-    logger.error('Error updating user email');
-    redirect(`/${lang}/404`);
+    log.error('Error updating user email');
+    notFound();
   }
 
   await prisma.user.update({

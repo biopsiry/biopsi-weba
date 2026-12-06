@@ -10,6 +10,8 @@ import { SupportedLanguage } from '@/models/locale';
 import { APIResponse } from '@/types/types';
 import qs from 'qs';
 
+const log = logger.child('action:event-export');
+
 function escapeCsvField(field: any): string {
   if (field === null || field === undefined) return '""';
   const stringField = String(field);
@@ -29,8 +31,13 @@ export async function eventExport(lang: SupportedLanguage, eventId: number) {
   const session = await auth();
   const user = session?.user;
 
+<<<<<<< HEAD
   if (!user || !user.isBiopsiHato) {
     logger.error('User not found in session');
+=======
+  if (!user || !user.isLuuppiHato) {
+    log.error('User not found in session');
+>>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
     return {
       message: dictionary.api.unauthorized,
       isError: true,
@@ -55,7 +62,7 @@ export async function eventExport(lang: SupportedLanguage, eventId: number) {
   });
 
   if (!hasHatoRole) {
-    logger.error('User does not have the required role');
+    log.error('User does not have the required role');
     return {
       message: dictionary.api.unauthorized,
       isError: true,

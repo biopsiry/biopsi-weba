@@ -64,7 +64,7 @@ const validations = {
             (data.Registration?.QuestionsText?.length ?? 0) +
             (data.Registration?.QuestionsSelect?.length ?? 0) +
             (data.Registration?.QuestionsCheckbox?.length ?? 0);
-          return questions > 0 && !data.Registration.AllowQuestionEditUntil;
+          return questions > 0 && !data.Registration?.AllowQuestionEditUntil;
         },
         message:
           "You have defined questions, but haven't set AllowQuestionEditUntil",
@@ -86,13 +86,7 @@ const validations = {
       },
       {
         throwIf: () => {
-          const registration = data.Registration;
-
-          if (!registration?.AllowQuestionEditUntil) {
-            return false;
-          }
-
-          return registration.TicketTypes?.some(
+          return data.Registration?.TicketTypes?.some(
             (tt) =>
               Date.parse(registration.AllowQuestionEditUntil as string) <
               Date.parse(tt.RegistrationEndsAt as string),

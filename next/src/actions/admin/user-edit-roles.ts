@@ -6,8 +6,6 @@ import { logger } from '@/libs/utils/logger';
 import { SupportedLanguage } from '@/models/locale';
 import { updateTag } from 'next/cache';
 
-const log = logger.child('action:user-edit-roles');
-
 export async function userEditRoles(
   roles: {
     strapiRoleUuid: string;
@@ -22,7 +20,7 @@ export async function userEditRoles(
   const user = session?.user;
 
   if (!user) {
-    log.error('User not found in session');
+    logger.error('User not found in session');
     return {
       message: dictionary.api.unauthorized,
       isError: true,
@@ -47,7 +45,7 @@ export async function userEditRoles(
   });
 
   if (!hasHatoRole) {
-    log.error('User does not have the required role');
+    logger.error('User does not have the required role');
     return {
       message: dictionary.api.unauthorized,
       isError: true,
@@ -65,7 +63,7 @@ export async function userEditRoles(
   );
 
   if (invalidExpirationDates) {
-    log.error('Invalid expiration dates');
+    logger.error('Invalid expiration dates');
     return {
       message: dictionary.api.invalid_roles,
       isError: true,
@@ -73,7 +71,7 @@ export async function userEditRoles(
   }
 
   if (invalidRoles) {
-    log.error('Invalid roles');
+    logger.error('Invalid roles');
     return {
       message: dictionary.api.invalid_roles,
       isError: true,
@@ -89,7 +87,7 @@ export async function userEditRoles(
   });
 
   if (rolesMatch.length !== strapiRoleUuids.length) {
-    log.error('Some roles not found');
+    logger.error('Some roles not found');
     return {
       message: dictionary.api.invalid_roles,
       isError: true,
@@ -112,7 +110,7 @@ export async function userEditRoles(
   // Check if roles contain illegal roles, meaning roles that should not
   // be assigned by the user
   if (includesIllegalRoles) {
-    log.error('Roles contains illegal role');
+    logger.error('Roles contains illegal role');
     return {
       message: dictionary.api.invalid_roles,
       isError: true,
@@ -145,7 +143,7 @@ export async function userEditRoles(
       userToEdit.firstName && userToEdit.lastName && userToEdit.domicle;
 
     if (!hasRequiredFields) {
-      log.error('Missing required fields for member role', {
+      logger.error('Missing required fields for member role', {
         entraUserUuid: userToEditEntraUuid,
         hasFirstName: !!userToEdit.firstName,
         hasLastName: !!userToEdit.lastName,

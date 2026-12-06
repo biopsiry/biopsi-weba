@@ -12,7 +12,7 @@ import { APIResponseCollection } from '@/types/types';
 import { Metadata } from 'next';
 import { draftMode } from 'next/headers';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 import Script from 'next/script';
 import qs from 'qs';
@@ -75,7 +75,7 @@ export default async function NewsPost(props: NewsPostProps) {
   >({ lang, collection: 'company', url: '/api/companies?populate=*' });
 
   if (!pageData.data.length) {
-    notFound();
+    redirect(`/${lang}/404`);
   }
 
   const selectedNews = newsLocaleFlipped[0];
@@ -91,7 +91,7 @@ export default async function NewsPost(props: NewsPostProps) {
       return `No content for the given locale, update the ${localeMap[lang] ?? lang} 'content' to preview`;
     }
 
-    notFound();
+    redirect(`/${lang}/404`);
   }
 
   return (
@@ -147,9 +147,7 @@ export default async function NewsPost(props: NewsPostProps) {
                 </span>
                 <span className="text-sm opacity-75">
                   {new Date(
-                    selectedNews.firstPublishedAt ||
-                      selectedNews.publishedAt ||
-                      selectedNews.createdAt!,
+                    selectedNews?.publishedAt || selectedNews.createdAt!,
                   ).toLocaleString(lang, dateFormat)}
                 </span>
               </div>

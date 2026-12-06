@@ -7,7 +7,7 @@ import { getStrapiData } from '@/libs/strapi/get-strapi-data';
 import { getStrapiUrl } from '@/libs/strapi/get-strapi-url';
 import { APIResponseCollection } from '@/types/types';
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 import { connection } from 'next/server';
 import qs from 'qs';
@@ -65,7 +65,7 @@ export default async function BiopsiSanomatPublication(
   );
 
   if (!pageData.data.length) {
-    notFound();
+    redirect(`/${lang}/404`);
   }
 
   const selectedPublication = meetingMinuteLocaleFlipped[0];

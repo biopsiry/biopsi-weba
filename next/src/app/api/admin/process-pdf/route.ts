@@ -21,7 +21,6 @@ import { promisify } from 'node:util';
 export const maxDuration = 60;
 
 const execFileAsync = promisify(execFile);
-const log = logger.child('api:admin/process-pdf');
 
 // Loose allowlist for cpdf page-range syntax: digits, commas, spaces,
 // hyphens, tildes (used for "from the end", e.g. "~1"), and the literal
@@ -77,13 +76,8 @@ export async function POST(req: NextRequest) {
 
   const user = session?.user;
 
-<<<<<<< HEAD
   if (!user || !user.isBiopsiHato) {
     logger.error('User not found in session');
-=======
-  if (!user || !user.isLuuppiHato) {
-    log.error('User not found in session');
->>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
     return NextResponse.json(
       { message: dictionary.api.unauthorized, isError: true },
       { status: 401 },
@@ -99,7 +93,7 @@ export async function POST(req: NextRequest) {
   });
 
   if (!hasHatoRole) {
-    log.error('User does not have the required role');
+    logger.error('User does not have the required role');
     return NextResponse.json(
       { message: dictionary.api.unauthorized, isError: true },
       { status: 401 },
@@ -199,7 +193,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err: unknown) {
-    log.error('PDF processing failed:', err);
+    logger.error('PDF processing failed:', err);
 
     return NextResponse.json(
       {

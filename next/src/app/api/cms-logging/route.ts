@@ -15,12 +15,10 @@ const strapiEvents = {
   'entry.create': '🆕 Sisältöä luotu',
 };
 
-const log = logger.child('api:cms-logging');
-
 export async function POST(request: NextRequest) {
   const auth = request.headers.get('authorization');
   if (!auth || auth !== process.env.REVALIDATE_AUTH_SECRET) {
-    log.error('Unauthorized cms logging request');
+    logger.error('Unauthorized cms logging request');
     return new Response('Unauthorized', { status: 401 });
   }
 
@@ -29,7 +27,7 @@ export async function POST(request: NextRequest) {
   const eventType = body?.event;
   const hasEvent = Object.keys(strapiEvents).includes(eventType);
   if (!hasEvent) {
-    log.warn('Invalid event type');
+    logger.info('Invalid event type');
   }
 
   const title = strapiEvents[eventType as keyof typeof strapiEvents];
@@ -73,7 +71,7 @@ async function sendSlackMessage(message: Record<string, any>) {
   const slackUrl = process.env.SLACK_WEBHOOK_URL;
 
   if (!slackUrl) {
-    log.error('No Slack webhook URL provided');
+    logger.error('No Slack webhook URL provided');
     return;
   }
 
@@ -86,6 +84,6 @@ async function sendSlackMessage(message: Record<string, any>) {
       body: JSON.stringify(message),
     });
   } catch (error) {
-    log.error('Error sending Slack message', error);
+    logger.error('Error sending Slack message', error);
   }
 }

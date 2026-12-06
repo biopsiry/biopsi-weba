@@ -111,13 +111,8 @@ export async function GET() {
   >({ lang: 'fi', url: '/api/boards', collection: 'board' });
 
   const luuppiSanomatData = await getStrapiData<
-<<<<<<< HEAD
     APIResponseCollection<'api::biopsi-sanomat.biopsi-sanomat'>
   >({ lang: 'fi', url: '/api/biopsi-sanomats', collection: 'biopsi-sanomat' });
-=======
-    APIResponseCollection<'api::luuppi-sanomat.luuppi-sanomat'>
-  >({ lang: 'fi', url: '/api/luuppi-sanomats', collection: 'luuppi-sanomat' });
->>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
 
   const weekAgo = new Date();
   weekAgo.setDate(weekAgo.getDate() - 7);

@@ -6,8 +6,6 @@ import { logger } from '@/libs/utils/logger';
 import { SupportedLanguage } from '@/models/locale';
 import { updateTag } from 'next/cache';
 
-const log = logger.child('action:user-edit-general');
-
 export async function userEditGeneral(
   formData: FormData,
   lang: SupportedLanguage,
@@ -18,13 +16,8 @@ export async function userEditGeneral(
   const session = await auth();
   const user = session?.user;
 
-<<<<<<< HEAD
   if (!user || !user.isBiopsiHato) {
     logger.error('User not found in session');
-=======
-  if (!user || !user.isLuuppiHato) {
-    log.error('User not found in session');
->>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
     return {
       message: dictionary.api.unauthorized,
       isError: true,
@@ -49,7 +42,7 @@ export async function userEditGeneral(
   });
 
   if (!hasHatoRole) {
-    log.error('User does not have the required role');
+    logger.error('User does not have the required role');
     return {
       message: dictionary.api.unauthorized,
       isError: true,

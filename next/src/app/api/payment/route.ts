@@ -7,8 +7,6 @@ import { completeBiopsiMembershipRenewal } from '@/libs/utils/membership';
 import { APIResponse } from '@/types/types';
 import { NextRequest, NextResponse } from 'next/server';
 
-const log = logger.child('api:payment');
-
 export async function POST(request: NextRequest) {
   try {
     const biopsiResult = await checkBiopsiStripeReturn(
@@ -86,7 +84,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { orderId, successful, status } = result;
-    log.info('Processing payment webhook', { orderId, successful, status });
+    logger.info('Processing payment webhook', { orderId, successful, status });
 
     const payment = await prisma.payment.update({
       where: { orderId },
@@ -117,7 +115,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!payment.registration?.[0]?.entraUserUuid) {
-      log.error('Error getting entraUserUuid');
+      logger.error('Error getting entraUserUuid');
       return NextResponse.json(
         { message: 'Error getting entraUserUuid' },
         { status: 400 },
@@ -127,7 +125,7 @@ export async function POST(request: NextRequest) {
     const entraUserUuid = payment.registration[0].entraUserUuid;
 
     if (!entraUserUuid) {
-      log.error('Error getting entraUserUuid');
+      logger.error('Error getting entraUserUuid');
       return NextResponse.json(
         { message: 'Error getting entraUserUuid' },
         { status: 400 },
@@ -141,7 +139,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!localUser) {
-      log.error('Error getting user');
+      logger.error('Error getting user');
       return NextResponse.json(
         { message: 'Error getting user' },
         { status: 400 },
@@ -168,7 +166,7 @@ export async function POST(request: NextRequest) {
     ];
 
     if (roleToGive && !illegalRoles.includes(roleToGive)) {
-      log.info(
+      logger.info(
         `Event ${eventDocumentId} has role to give ${roleToGive}. Giving role to user ${entraUserUuid}`,
       );
 
@@ -190,44 +188,14 @@ export async function POST(request: NextRequest) {
     const email = localUser.email;
 
     if (!email) {
-      log.error('Error getting email');
+      logger.error('Error getting email');
       return NextResponse.json(
         { message: 'Error getting email' },
         { status: 400 },
       );
     }
-<<<<<<< HEAD
-=======
-
-    if (!payment.confirmationSentAt && successful) {
-      const emailMessageId = await sendEventReceiptEmail({
-        name,
-        email,
-        payment,
-      });
-
-      if (!emailMessageId) {
-        log.error('Error sending email');
-        return NextResponse.json(
-          { message: 'Error sending email' },
-          { status: 400 },
-        );
-      }
-
-      await prisma.payment.update({
-        where: {
-          orderId,
-        },
-        data: {
-          confirmationSentAt: new Date(),
-        },
-      });
-
-      log.info(`Event confirmation email sent: ${emailMessageId}`);
-    }
->>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
   } catch (error) {
-    log.error('Error processing payment webhook', error);
+    logger.error('Error processing payment webhook', error);
     return NextResponse.json(
       { message: 'Error processing payment webhook' },
       { status: 400 },

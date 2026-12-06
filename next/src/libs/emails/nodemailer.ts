@@ -15,8 +15,6 @@ const transporter = nodemailer.createTransport({
   ignoreTLS: process.env.SMTP_IGNORE_TLS === 'true' || true,
 } as SMTPTransport.Options);
 
-const log = logger.child('lib:emails/nodemailer');
-
 const defaults = {
   from: {
     name: process.env.SMTP_FROM_NAME || 'Biopsi',
@@ -47,10 +45,10 @@ export async function sendEmail(options: EmailOptions) {
       throw new Error('Email rejected');
     }
 
-    log.info('Email sent:', info.messageId);
+    logger.info('Email sent:', info.messageId);
     return info;
   } catch (error) {
-    log.error('Error sending email:', error);
+    logger.error('Error sending email:', error);
     throw new Error('Error sending email', { cause: error });
   }
 }

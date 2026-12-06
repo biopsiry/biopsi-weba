@@ -1,11 +1,7 @@
 import Footer from '@/components/Footer/Footer';
 import Header from '@/components/Header/Header';
 import { NotificationBarLoader } from '@/components/NotificationBar/NotificationBarLoader';
-<<<<<<< HEAD
 import UserProfileNotice from '@/components/UserProfileNotice/UserProfileNotice';
-=======
-import XmasSky from '@/components/XmasSky/XmasSky';
->>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
 import { getDictionary } from '@/dictionaries';
 import EventSelectorProvider from '@/providers/EventSelectorProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
@@ -91,7 +87,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             <Suspense fallback={<div className="contents" />}>
               <NotificationBarLoader />
             </Suspense>
-            <XmasSky />
           </ThemeProvider>
         </SessionProvider>
       </body>

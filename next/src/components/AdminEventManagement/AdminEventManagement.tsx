@@ -23,8 +23,6 @@ interface AdminEventManagementProps {
   };
 }
 
-const log = logger.child('component:admin-event-management');
-
 export default async function AdminEventManagement({
   dictionary,
   lang,
@@ -33,7 +31,7 @@ export default async function AdminEventManagement({
   const session = await auth();
 
   if (!session?.user || !session.user.isBiopsiHato) {
-    log.error('User not found in session or does not have required role');
+    logger.error('User not found in session or does not have required role');
     redirect(`/${lang}`);
   }
 
@@ -170,9 +168,9 @@ export default async function AdminEventManagement({
               {eventLanguageFormatted?.map((event, index) => (
                 <tr key={event.id}>
                   <th>{index + 1}</th>
-                  <td className="max-w-xl truncate">
+                  <td className="truncate">
                     <Link
-                      className="link block"
+                      className="link"
                       href={`/${lang}/admin/event/${event.eventDocumentId}`}
                       prefetch={false}
                     >

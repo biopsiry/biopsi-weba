@@ -1,10 +1,8 @@
 import { logger } from './libs/utils/logger';
 
-const log = logger.child('instrumentation');
-
 export function register() {
   if (process.env.NEXT_RUNTIME === 'node') {
-    log.info('Validating environment variables');
+    logger.info('Validating environment variables');
 
     const envValidation = {
       // Must be a valid URL
@@ -153,16 +151,16 @@ export function register() {
 
     for (const [key, value] of Object.entries(envValidation)) {
       if (!process.env[key]) {
-        log.error(`Environment variable ${key} is missing`);
+        logger.error(`Environment variable ${key} is missing`);
         throw new Error(`Environment variable ${key} is missing`);
       }
 
       if (!value.regex.test(process.env[key]!)) {
-        log.error(value.message);
+        logger.error(value.message);
         throw new Error(value.message);
       }
     }
 
-    log.info('Environment variables are valid');
+    logger.info('Environment variables are valid');
   }
 }

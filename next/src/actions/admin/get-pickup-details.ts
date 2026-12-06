@@ -8,8 +8,6 @@ import { isValidPickupCode } from '@/libs/utils/pickup-code';
 import { SupportedLanguage } from '@/models/locale';
 import { APIResponse } from '@/types/types';
 
-const log = logger.child('action:get-pickup-details');
-
 export async function getPickupDetails(
   lang: SupportedLanguage,
   registrationIdOrCode: string,
@@ -21,13 +19,8 @@ export async function getPickupDetails(
   const session = await auth();
   const user = session?.user;
 
-<<<<<<< HEAD
   if (!user || !user.isBiopsiHato) {
     logger.error('User not found in session or does not have required role');
-=======
-  if (!user || !user.isLuuppiHato) {
-    log.error('User not found in session or does not have required role');
->>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
     return {
       message: dictionary.api.unauthorized,
       isError: true,
@@ -52,7 +45,7 @@ export async function getPickupDetails(
   });
 
   if (!hasHatoRole) {
-    log.error('User does not have the required role');
+    logger.error('User does not have the required role');
     return {
       message: dictionary.api.unauthorized,
       isError: true,
@@ -151,7 +144,7 @@ export async function getPickupDetails(
       },
     };
   } catch (error) {
-    log.error('Failed to fetch pickup event details', error);
+    logger.error('Failed to fetch pickup event details', error);
     return {
       message: dictionary.api.invalid_message,
       isError: true,

@@ -1,32 +1,26 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import Songbook from '@/components/Songbook/Songbook';
 import { getDictionary } from '@/dictionaries';
-import Songbook, {
-  type SongbookCategory,
-} from '@/components/Songbook/Songbook';
-import { cacheLife } from 'next/cache';
+import { Metadata } from 'next';
 
-async function getSongbook(): Promise<SongbookCategory[]> {
-  'use cache';
-  cacheLife('max');
+export default async function SongbookPage() {
+  const dictionary = await getDictionary();
 
-  const file = await fs.readFile(
-    path.join(process.cwd(), 'public/data/songbook.json'),
-    'utf-8',
+  return (
+    <div className="relative">
+      <h1 className="mb-4">{dictionary.pages_songbook.title}</h1>
+      <p className="max-w-3xl">{dictionary.pages_songbook.description}</p>
+      <div className="mt-6">
+        <Songbook dictionary={dictionary} />
+      </div>
+      <div className="luuppi-pattern absolute -left-48 -top-10 -z-50 h-[701px] w-[801px] max-md:left-0 max-md:h-full max-md:w-full max-md:rounded-none" />
+    </div>
   );
-  return JSON.parse(file);
 }
 
-export default async function SongbookPage({
-  params,
-}: {
-  params: Promise<{ lang: string }>;
-}) {
-  const { lang } = await params;
-  const [dictionary, songbook] = await Promise.all([
-    getDictionary(lang),
-    getSongbook(),
-  ]);
-
-  return <Songbook dictionary={dictionary} songbook={songbook} />;
+export async function generateMetadata(): Promise<Metadata> {
+  const dictionary = await getDictionary();
+  return {
+    title: dictionary.pages_songbook.seo_title,
+    description: dictionary.pages_songbook.seo_description,
+  };
 }

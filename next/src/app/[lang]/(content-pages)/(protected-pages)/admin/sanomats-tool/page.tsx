@@ -7,8 +7,6 @@ import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 
-const log = logger.child('page:admin/sanomats-tool');
-
 export default async function SanomatsPdfTool() {
   const lang = await language();
   const session = await auth();
@@ -17,7 +15,7 @@ export default async function SanomatsPdfTool() {
   const user = session?.user;
 
   if (!user?.entraUserUuid || !user?.isBiopsiHato) {
-    log.error('User not found in session or does not have required role');
+    logger.error('User not found in session or does not have required role');
     redirect(`/${lang}`);
   }
 
@@ -40,7 +38,7 @@ export default async function SanomatsPdfTool() {
 
   // In case of an expired token, force sign out so next sign in will get a new token
   if (!hasHatoRole) {
-    log.error(`User ${user.entraUserUuid} had expired hato role`);
+    logger.error(`User ${user.entraUserUuid} had expired hato role`);
     redirect('/api/auth/force-signout');
   }
 

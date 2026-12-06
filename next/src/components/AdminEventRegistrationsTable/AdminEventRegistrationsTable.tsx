@@ -11,13 +11,13 @@ import { getQuestion } from '@/libs/strapi/get-question';
 import { getSelectChoice } from '@/libs/strapi/get-select-choice';
 import { getStrapiData } from '@/libs/strapi/get-strapi-data';
 import { logger } from '@/libs/utils/logger';
-import { getFullName } from '@/libs/utils/user';
 import { Dictionary, SupportedLanguage } from '@/models/locale';
 import { APIResponse } from '@/types/types';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import qs from 'qs';
 import RegistrationsTableRow from './TableRow';
+import { getFullName } from '@/libs/utils/user';
 
 interface AdminEventRegistrationsListProps {
   dictionary: Dictionary;
@@ -26,8 +26,6 @@ interface AdminEventRegistrationsListProps {
   requiresPickup: boolean;
   filters?: string | string[];
 }
-
-const log = logger.child('component:admin-event-registration-list');
 
 export default async function AdminEventRegistrationsList({
   dictionary,
@@ -39,7 +37,7 @@ export default async function AdminEventRegistrationsList({
   const session = await auth();
 
   if (!session?.user || !session.user.isBiopsiHato) {
-    log.error('User not found in session or does not have required role');
+    logger.error('User not found in session or does not have required role');
     redirect(`/${lang}`);
   }
 
@@ -346,7 +344,6 @@ export default async function AdminEventRegistrationsList({
                   registrations={registrationDetails}
                   requiresPickup={requiresPickup}
                   showTickets={(numOfTickets ?? 0) > 1}
-                  ticketCount={group.length}
                   tickets={ticketNames}
                 />
               );

@@ -18,8 +18,6 @@ import qs from 'qs';
 import { BiErrorCircle } from 'react-icons/bi';
 import { BsQrCode } from 'react-icons/bs';
 
-const log = logger.child('page:own-events');
-
 export default async function OwnEvents() {
   await connection();
 
@@ -75,7 +73,7 @@ export default async function OwnEvents() {
     status: PaymentStatus,
     paymentCompleted: boolean,
   ) => {
-    log.info('Setting pending payment status to', status);
+    logger.info('Setting pending payment status to', status);
     await prisma.payment.update({
       where: { id: payment.id },
       data: {
@@ -147,8 +145,7 @@ export default async function OwnEvents() {
     ? await getStrapiData<APIResponseCollection<'api::event.event'>>({
         lang,
         url: `/api/events?${query}`,
-        // Large, personalized and probably one-off: cheaper to request from Strapi rather than grow cache
-        collection: null,
+        collection: 'event',
         ignoreError: true,
       })
     : null;

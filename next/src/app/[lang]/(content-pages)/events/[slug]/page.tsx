@@ -6,7 +6,7 @@ import { getStrapiData } from '@/libs/strapi/get-strapi-data';
 import { APIResponseCollection } from '@/types/types';
 import { Metadata } from 'next';
 import { draftMode } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 import qs from 'qs';
 
@@ -34,7 +34,7 @@ export default async function Event(props: EventProps) {
   const event = events?.data.at(0);
 
   if (!event) {
-    notFound();
+    redirect(`/${lang}/404`);
   }
 
   // Check if the event is visible to the current user
@@ -46,7 +46,7 @@ export default async function Event(props: EventProps) {
     ]));
 
   if (!eventVisible) {
-    notFound();
+    redirect(`/${lang}/404`);
   }
 
   const partnersData = await getStrapiData<
@@ -54,7 +54,7 @@ export default async function Event(props: EventProps) {
   >({ lang, url: '/api/companies?populate=*', collection: 'company' });
 
   if (!partnersData) {
-    notFound();
+    redirect(`/${lang}/404`);
   }
 
   return (
@@ -80,7 +80,6 @@ export async function generateStaticParams() {
     sort: 'updatedAt:desc',
     fields: 'Slug',
     filters: {
-      ShowInCalendar: { $ne: false },
       StartDate: { $gte: thisMonth.toISOString().split('T')[0] },
       EndDate: { $lte: twoMonthsInFuture.toISOString().split('T')[0] },
     },

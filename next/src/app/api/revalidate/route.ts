@@ -15,7 +15,7 @@ const log = logger.child('api:revalidate');
 export async function POST(request: NextRequest) {
   const auth = request.headers.get('authorization');
   if (!auth || auth !== process.env.REVALIDATE_AUTH_SECRET) {
-    log.error('Unauthorized revalidate request');
+    logger.error('Unauthorized revalidate request');
     return new Response('Unauthorized', { status: 401 });
   }
 
@@ -155,7 +155,7 @@ async function backfillPickupCodes(eventDocumentId: string) {
 
   if (registrationsWithoutCode.length === 0) return;
 
-  log.info(
+  logger.info(
     `Backfilling ${registrationsWithoutCode.length} pickup codes for event-${eventDocumentId}`,
   );
 
@@ -178,7 +178,7 @@ async function backfillPickupCodes(eventDocumentId: string) {
         } else {
           // Something unexpected happened, skip updating this entry
 
-          log.error(
+          logger.error(
             `Failed to assign pickup code to registration ${reg.id}`,
             err,
           );

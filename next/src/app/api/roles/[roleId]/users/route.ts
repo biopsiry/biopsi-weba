@@ -24,8 +24,6 @@ export type GetRoleUsersResponse =
   | GetRoleUsersErrorResponse
   | GetRoleUsersSuccessResponse;
 
-const log = logger.child('api:roles/[roleId]');
-
 const MAX_PAGE_SIZE = 50;
 const SUPPORTED_LANGUAGES = ['fi', 'en'] as const;
 
@@ -50,7 +48,7 @@ export async function GET(
   if (
     !SUPPORTED_LANGUAGES.includes(lang as (typeof SUPPORTED_LANGUAGES)[number])
   ) {
-    log.error('Unsupported language:', lang);
+    logger.error('Unsupported language:', lang);
     return NextResponse.json(
       { message: dictionary.api.server_error, isError: true },
       { status: 400 },
@@ -60,13 +58,8 @@ export async function GET(
   const session = await auth();
   const user = session?.user;
 
-<<<<<<< HEAD
   if (!user || !user.isBiopsiHato) {
     logger.error('User not found in session');
-=======
-  if (!user || !user.isLuuppiHato) {
-    log.error('User not found in session');
->>>>>>> 4bc6102dd79a8e511c30bc5f59d4f5af2afa767a
     return NextResponse.json(
       { message: dictionary.api.unauthorized, isError: true },
       { status: 401 },
@@ -82,7 +75,7 @@ export async function GET(
   });
 
   if (!hasHatoRole) {
-    log.error('User does not have the required role');
+    logger.error('User does not have the required role');
     return NextResponse.json(
       { message: dictionary.api.unauthorized, isError: true },
       { status: 401 },
@@ -183,7 +176,7 @@ export async function GET(
       isError: false,
     });
   } catch (error) {
-    log.error('Failed to fetch users for role:', error);
+    logger.error('Failed to fetch users for role:', error);
     return NextResponse.json(
       { message: dictionary.api.server_error, isError: true },
       { status: 500 },

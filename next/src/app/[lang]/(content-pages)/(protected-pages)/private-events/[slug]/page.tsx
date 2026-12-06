@@ -5,7 +5,7 @@ import { isEventVisible } from '@/libs/strapi/events';
 import { getStrapiData } from '@/libs/strapi/get-strapi-data';
 import { APIResponseCollection } from '@/types/types';
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { lang as language } from 'next/root-params';
 import { connection } from 'next/server';
 
@@ -31,9 +31,8 @@ export default async function PrivateEvent(props: EventProps) {
     },
   );
   const event = events?.data.at(0);
-  if (!event || !(await isEventVisible(event))) {
-    notFound();
-  }
+  if (!event) redirect(`/${lang}/404`);
+  if (!(await isEventVisible(event))) redirect(`/${lang}/404`);
 
   const partners = await getStrapiData<
     APIResponseCollection<'api::company.company'>
@@ -42,7 +41,7 @@ export default async function PrivateEvent(props: EventProps) {
     url: '/api/companies?populate=*',
     collection: 'company',
   });
-  if (!partners) notFound();
+  if (!partners) redirect(`/${lang}/404`);
 
   return (
     <EventPage

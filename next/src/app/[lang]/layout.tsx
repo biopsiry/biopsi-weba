@@ -1,7 +1,9 @@
 import Footer from '@/components/Footer/Footer';
 import Header from '@/components/Header/Header';
 import { NotificationBarLoader } from '@/components/NotificationBar/NotificationBarLoader';
+import SkewRecovery from '@/components/SkewRecovery/SkewRecovery';
 import UserProfileNotice from '@/components/UserProfileNotice/UserProfileNotice';
+import XmasSky from '@/components/XmasSky/XmasSky';
 import { getDictionary } from '@/dictionaries';
 import EventSelectorProvider from '@/providers/EventSelectorProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
@@ -13,7 +15,6 @@ import { lang as language } from 'next/root-params';
 import { Suspense } from 'react';
 import { i18n } from '../../i18n-config';
 import './globals.css';
-import SkewRecovery from '@/components/SkewRecovery/SkewRecovery';
 
 const titilliumFont = Poppins({
   subsets: ['latin'],
@@ -87,6 +88,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             <Suspense fallback={<div className="contents" />}>
               <NotificationBarLoader />
             </Suspense>
+            <XmasSky />
           </ThemeProvider>
         </SessionProvider>
       </body>
